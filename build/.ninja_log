@@ -1,0 +1,5 @@
+# ninja log v5
+173	255	1772833769016189223	tests	174effca098006c5
+1	173	1772833768934160601	CMakeFiles/tests.dir/tests/test.cpp.o	dfbff6f2b1d6ac04
+0	192	1772851023556694197	CMakeFiles/tests.dir/tests/test.cpp.o	dfbff6f2b1d6ac04
+192	268	1772851023632885461	tests	174effca098006c5
