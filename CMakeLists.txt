@@ -9,4 +9,8 @@ add_library(linked_order_lib INTERFACE)
 target_include_directories(linked_order_lib INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_executable(tests tests/test.cpp)
+if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tests PRIVATE -fsanitize=address -fno-omit-frame-pointer -g)
+    target_link_options(tests PRIVATE -fsanitize=address)
+endif()
 target_link_libraries(tests PRIVATE linked_order_lib)

@@ -51,7 +51,7 @@ build cmake_object_order_depends_target_tests: phony || CMakeFiles/tests.dir
 
 build CMakeFiles/tests.dir/tests/test.cpp.o: CXX_COMPILER__tests_unscanned_Debug /home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/tests/test.cpp || cmake_object_order_depends_target_tests
   DEP_FILE = CMakeFiles/tests.dir/tests/test.cpp.o.d
-  FLAGS = -g -std=c++17
+  FLAGS = -g -std=c++17 -fsanitize=address -fno-omit-frame-pointer -g
   INCLUDES = -I/home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/include
   OBJECT_DIR = CMakeFiles/tests.dir
   OBJECT_FILE_DIR = CMakeFiles/tests.dir/tests
@@ -66,6 +66,7 @@ build CMakeFiles/tests.dir/tests/test.cpp.o: CXX_COMPILER__tests_unscanned_Debug
 
 build tests: CXX_EXECUTABLE_LINKER__tests_Debug CMakeFiles/tests.dir/tests/test.cpp.o
   FLAGS = -g
+  LINK_FLAGS = -fsanitize=address
   OBJECT_DIR = CMakeFiles/tests.dir
   POST_BUILD = :
   PRE_LINK = :

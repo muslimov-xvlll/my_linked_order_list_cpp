@@ -5,6 +5,15 @@
 #include <utility>
 #include <type_traits>
 #include <stdexcept>
+#include <functional>
+#include <iostream>
+#include <ostream>
+
+template<typename U>
+class LL;
+
+template<typename U>
+LL<U> getIntersection(const LL<U>& a, const LL<U>& b);
 
 template<typename T>
 class LL {
@@ -12,6 +21,7 @@ class LL {
     using size_type = std::size_t;
 
 public:
+
     // Конструктор по умолчанию:
     // Создаёт пустой список (head_ и tail_ = nullptr, size_ = 0).
     LL() noexcept : head_(nullptr), tail_(nullptr), size_(0) {}
@@ -53,20 +63,33 @@ public:
     bool search(const T& key) const;
 
     // Сравнивает два списка по элементам: возвращает true, если размеры равны и
-// все соответствующие элементы равны (сравнение через operator== для T).
-bool operator==(const LL& other) const;
+    // все соответствующие элементы равны (сравнение через operator== для T).
+    bool operator==(const LL& other) const;
 
+    bool insert(const T & value);
 
+    bool insert(T&& value);
 
-    // // Возвращает количество элементов в списке.
-    // size_type size() const noexcept { return size_; }
+    bool removHead() noexcept;
 
-    // // Проверяет, пуст ли список.
-    // bool empty() const noexcept { return size_ == 0; }
+    void clear() noexcept;
+
+    size_type size() const noexcept;
+    
+    bool isEmpty() const noexcept;
+
+    //печать в std::cout с переводом строки
+    void print() const;
+
+    bool removeKey(const T& key) noexcept;
+    void remove(const LL& other) noexcept;
+
+    friend LL<T> getIntersection<>(const LL<T>& a, const LL<T>& b);
+
 
 private:
     struct Node {
-        T data_;
+        T data_ = {};
         Node* next_ = nullptr;
 
         // Конструктор узла (копирование значения)
@@ -231,6 +254,226 @@ bool LL<T>::search(const T& key) const {
         if (less(key, cur->data_)) return false; // key < cur->data_ => дальше элементов <= key не будет
     }
     return false;
+}
+
+// Вставка с копированием: вставляет value в упорядоченный список, если такого значения ещё нет.
+// Возвращает true при успешной вставке, false при обнаружении дубликата.
+template<typename T>
+bool LL<T>::insert(const T& value) {
+    std::less<T> less;
+    Node* prev = nullptr;
+    Node* cur = head_;
+
+    // Найти позицию вставки: первый элемент, не меньший value
+    while (cur && less(cur->data_, value)) {
+        prev = cur;
+        cur = cur->next_;
+    }
+
+    // Если найден элемент, равный value — дубликат, отклоняем вставку
+    if (cur && cur->data_ == value) {
+        return false;
+    }
+
+    // Создать узел только после проверки дубликата (strong exception safety)
+    Node* node = new Node(value);
+
+    if (!prev) {
+        // Вставка в начало
+        node->next_ = head_;
+        head_ = node;
+        if (!tail_) tail_ = node; // если список был пуст
+    } else {
+        // Вставка между prev и cur (cur может быть nullptr — вставка в конец)
+        prev->next_ = node;
+        node->next_ = cur;
+        if (!cur) tail_ = node; // обновить tail_ при вставке в конец
+    }
+
+    ++size_;
+    return true;
+}
+
+// Вставка с перемещением: вставляет value (перемещая) в упорядоченный список, если такого значения ещё нет.
+// Возвращает true при успешной вставке, false при обнаружении дубликата.
+template<typename T>
+bool LL<T>::insert(T&& value) {
+    std::less<T> less;
+    Node* prev = nullptr;
+    Node* cur = head_;
+
+    // Найти позицию вставки: первый элемент, не меньший value
+    while (cur && less(cur->data_, value)) {
+        prev = cur;
+        cur = cur->next_;
+    }
+
+    // Если найден элемент, равный value — дубликат, отклоняем вставку
+    if (cur && cur->data_ == value) {
+        return false;
+    }
+
+    // Создать узел перемещением значения (strong exception safety: создание до изменения указателей)
+    Node* node = new Node(std::move(value));
+
+    if (!prev) {
+        // Вставка в начало
+        node->next_ = head_;
+        head_ = node;
+        if (!tail_) tail_ = node; // если список был пуст
+    } else {
+        // Вставка между prev и cur (cur может быть nullptr — вставка в конец)
+        prev->next_ = node;
+        node->next_ = cur;
+        if (!cur) tail_ = node; // обновить tail_ при вставке в конец
+    }
+
+    ++size_;
+    return true;
+}
+template<typename T>
+bool LL<T>::removHead() noexcept{
+    if (head_ == nullptr) return false;
+
+    Node* del = head_;
+    head_ = head_->next_;
+    delete del;
+
+    if (head_ == nullptr) tail_ = nullptr;  //Если удаляется единственный элемент списка
+    if (size_ > 0) --size_;
+    return true; 
+}
+
+template<typename T>
+void LL<T>::clear() noexcept{
+    clear_nodes();
+}
+
+template<typename T>
+typename LL<T>::size_type LL<T>::size() const noexcept{
+    return size_;
+}
+
+template<typename T>
+bool LL<T>::isEmpty() const noexcept{
+    return head_ == nullptr;
+}
+
+
+
+template<typename T>
+void LL<T>::print() const{
+    Node* cur = head_;
+    if (!cur) return; // если список пуст
+
+    std::cout << cur->data_;
+    cur = cur->next_;
+    while (cur) {
+        std::cout << ' ' << cur->data_;
+        cur = cur->next_;
+    }
+
+    std::cout << "\n";
+}
+
+//удалить узел с ключом key
+template<typename T>
+bool LL<T>::removeKey(const T& key) noexcept {
+    if (!head_) return false;
+
+    //Удаление головы
+    if (head_->data_ == key) {
+        Node * del = head_;
+        head_ = head_->next_;
+        delete del;
+        if(!head_) tail_ = nullptr;
+        if(size_ > 0) --size_;
+        return true;
+    }
+
+    Node * prev = head_;
+    Node * cur = head_->next_;
+    while (cur)
+    {
+        if(cur->data_ == key){
+            prev->next_ = cur->next_;
+            if(cur == tail_) tail_ = prev;
+            delete cur;
+            if (size_ > 0) --size_;
+            return true;
+        }
+        prev = cur;
+        cur = cur->next_;
+    }
+    return false;
+    
+}
+
+//получить пересечение списков
+template<typename T>
+LL<T> getIntersection(const LL<T>& a, const LL<T>& b){
+    LL<T> res;
+    typename LL<T>::Node* pa = a.head_;
+    typename LL<T>::Node* pb = b.head_;
+    std::less<T> less;
+
+    while(pa && pb) {
+        if (pa->data_ == pb->data_){
+            res.insert(pa->data_);
+            pa = pa->next_;
+            pb = pb->next_;
+        } else if (less(pa->data_, pb->data_)){
+            pa = pa->next_;
+        } else{
+            pb = pb->next_;
+        }
+    }
+
+    return res;
+}
+
+//удалить элементЫ из списка
+template<typename T>
+void LL<T>::remove(const LL& other) noexcept {
+    if(!head_ || !other.head_) return;
+
+    std::less<T> less;
+    typename LL<T>::Node* cur = head_;
+    typename LL<T>::Node* prev = nullptr;
+    typename LL<T>::Node* pb = other.head_;
+
+    while(cur && pb){
+        if(cur->data_ == pb->data_){
+            //Удалить cur
+            Node* to_del = cur;
+            if(!prev) {
+                //Удаляем голову 
+                head_ = cur->next_;
+                cur = head_;
+            } else{
+                prev->next_ = cur->next_;
+                cur = prev->next_;
+            }
+            if(to_del == tail_){
+                tail_ = prev;
+            }
+            delete to_del;
+
+            if (size_ > 0) --size_;
+            //Продвигаем  pb, т.к. совпадение обработано
+            pb = pb->next_;
+        }else if (less(cur->data_, pb->data_)){
+            //текущий элемент меньше - он не в other, идем дальше по первому списку
+            prev = cur;
+            cur = cur->next_;
+        } else{
+            //cur->data_ > pb->data_ - продвигаемся по pb
+            pb = pb->next_;
+        }
+    }
+
+    //Если после удалений список пуст, то исправляем tail_
+    if(!head_) tail_ = nullptr;
 }
 
 

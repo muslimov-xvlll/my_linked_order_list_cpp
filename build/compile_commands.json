@@ -1,7 +1,7 @@
 [
 {
   "directory": "/home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/build",
-  "command": "/usr/bin/g++ -I/home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/include -g -std=c++17 -o CMakeFiles/tests.dir/tests/test.cpp.o -c /home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/tests/test.cpp",
+  "command": "/usr/bin/g++ -I/home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/include -g -std=c++17 -fsanitize=address -fno-omit-frame-pointer -g -o CMakeFiles/tests.dir/tests/test.cpp.o -c /home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/tests/test.cpp",
   "file": "/home/ramis/GitHub/lab2_linked_order/my_linked_order_list_cpp/tests/test.cpp",
   "output": "CMakeFiles/tests.dir/tests/test.cpp.o"
 }
